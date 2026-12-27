@@ -8,6 +8,7 @@
 #include <pebble/process_management/app_install_types.h>
 #include <pebble/process_management/app_manager.h>
 #include <pebble/services/compositor/compositor_transitions.h>
+#include <pebble/shell/prefs.h>
 #include <pebble/shell/system_shell.h>
 #include <pebble/shell/system_theme.h>
 
@@ -72,6 +73,11 @@ static const CompositorTransition *prv_app_launcher_transition_animation(
     CompositorTransitionDirection direction) {
 #if PBL_RECT
   const bool app_is_destination = (direction == CompositorTransitionDirectionRight);
+#ifdef CONFIG_CLASSIC_UI
+  if (shell_prefs_get_classic_ui_enabled()) {
+    return compositor_fold_transition_get(app_is_destination);
+  }
+#endif
   return compositor_launcher_app_transition_get(app_is_destination);
 #else
   return compositor_port_hole_transition_app_get(direction);
