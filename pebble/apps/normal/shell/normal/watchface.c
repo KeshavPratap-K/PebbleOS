@@ -20,6 +20,7 @@
 #include <pebble/services/compositor/compositor_transitions.h>
 #include <pebble/services/notifications/do_not_disturb.h>
 #include <pebble/shell/normal/watchface.h>
+#include <pebble/shell/prefs.h>
 
 #define QUICK_LAUNCH_HOLD_MS (400)
 // Button events are remapped at the driver level when the display is rotated
@@ -160,13 +161,21 @@ static void prv_launch_timeline_app(AppInstallId app_id, ButtonId button, AppLau
 
   const bool timeline_is_destination = true;
 #if PBL_ROUND
-  animation = compositor_dot_transition_timeline_get(is_future, timeline_is_destination);
+  const bool use_dot = true;
+#elif defined(CONFIG_CLASSIC_UI)
+  const bool use_dot = shell_prefs_get_classic_ui_enabled();
 #else
-  const bool jump = (!uuid_is_invalid(&s_timeline_args.pin_id) && !timeline_peek_is_first_event());
-  animation = jump ? compositor_peek_transition_timeline_get()
-                   : compositor_slide_transition_timeline_get(is_future, timeline_is_destination,
-                                                              timeline_peek_is_future_empty());
+  const bool use_dot = false;
 #endif
+  const bool jump = (!uuid_is_invalid(&s_timeline_args.pin_id) && !timeline_peek_is_first_event());
+  if (use_dot) {
+    animation = compositor_dot_transition_timeline_get(is_future, timeline_is_destination);
+  } else if (jump) {
+    animation = compositor_peek_transition_timeline_get();
+  } else {
+    animation = compositor_slide_transition_timeline_get(is_future, timeline_is_destination,
+                                                         timeline_peek_is_future_empty());
+  }
   app_manager_put_launch_app_event(&(AppLaunchEventConfig){
     .id = app_id,
     .common.reason = reason,
