@@ -356,6 +356,32 @@ static void prv_legacy_app_mode_menu_push(SettingsDisplayData *data) {
 }
 #endif
 
+// Interface Settings
+/////////////////////////////
+#ifdef CONFIG_CLASSIC_UI
+static const char *s_interface_labels[] = {
+  "PebbleOS",
+  pbl_i18n_noop("Classic 3.x"),
+};
+
+static void prv_interface_menu_select(OptionMenu *option_menu, int selection, void *context) {
+  shell_prefs_set_classic_ui_enabled(selection == 1);
+  app_window_stack_remove(&option_menu->window, true /* animated */);
+}
+
+static void prv_interface_menu_push(SettingsDisplayData *data) {
+  const int index = shell_prefs_get_classic_ui_enabled() ? 1 : 0;
+  const OptionMenuCallbacks callbacks = {
+    .select = prv_interface_menu_select,
+  };
+  /// The option in the Settings app for choosing the look of the app menu and the timeline
+  const char *title = pbl_i18n_noop("Interface");
+  settings_option_menu_push(title, OptionMenuContentType_SingleLine, index, &callbacks,
+                            PBL_ARRAY_SIZE(s_interface_labels), true /* icons_enabled */,
+                            s_interface_labels, data);
+}
+#endif
+
 #ifdef CONFIG_BACKLIGHT
 // Backlight submenu
 //////////////////////////////////////////////////////////////////////////////
@@ -629,6 +655,9 @@ enum SettingsDisplayItem {
 #ifdef CONFIG_ORIENTATION_MANAGER
   SettingsDisplayOrientation,
 #endif
+#ifdef CONFIG_CLASSIC_UI
+  SettingsDisplayInterface,
+#endif
   SettingsDisplayTextSize,
   SettingsDisplayLanguage,
 #ifdef CONFIG_APP_SCALING
@@ -705,6 +734,11 @@ static void prv_display_select_click_cb(SettingsCallbacks *context, uint16_t row
       prv_display_orientation_menu_push((SettingsDisplayData *)context);
       break;
 #endif
+#ifdef CONFIG_CLASSIC_UI
+    case SettingsDisplayInterface:
+      prv_interface_menu_push((SettingsDisplayData *)context);
+      break;
+#endif
     case SettingsDisplayTextSize:
       prv_text_size_menu_push((SettingsDisplayData *)context);
       break;
@@ -759,6 +793,12 @@ static void prv_display_draw_row_cb(SettingsCallbacks *context, GContext *ctx,
     case SettingsDisplayOrientation:
       title = pbl_i18n_noop("Orientation");
       subtitle = s_display_orientation_labels[prv_display_orientation_get_selection_index()];
+      break;
+#endif
+#ifdef CONFIG_CLASSIC_UI
+    case SettingsDisplayInterface:
+      title = pbl_i18n_noop("Interface");
+      subtitle = s_interface_labels[shell_prefs_get_classic_ui_enabled() ? 1 : 0];
       break;
 #endif
     case SettingsDisplayTextSize: {
