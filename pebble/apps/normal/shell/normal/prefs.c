@@ -359,6 +359,11 @@ static bool s_saver_intensity_migrated_v1 = false;
 static uint8_t s_legacy_app_render_mode = 1; // Default to scaled mode
 #endif
 
+#ifdef CONFIG_CLASSIC_UI
+#define PREF_KEY_CLASSIC_UI "classicUi"
+static bool s_classic_ui_enabled = true;
+#endif
+
 #define PREF_KEY_THEME_HIGHLIGHT_COLOR "themeHighlightColor"
 
 static GColor s_theme_highlight_color = GColorVividCerulean;
@@ -973,6 +978,13 @@ static bool prv_set_s_legacy_app_render_mode(uint8_t *mode) {
     return false;
   }
   s_legacy_app_render_mode = *mode;
+  return true;
+}
+#endif
+
+#ifdef CONFIG_CLASSIC_UI
+static bool prv_set_s_classic_ui_enabled(bool *enabled) {
+  s_classic_ui_enabled = *enabled;
   return true;
 }
 #endif
@@ -2466,6 +2478,16 @@ LegacyAppRenderMode shell_prefs_get_legacy_app_render_mode(void) {
 void shell_prefs_set_legacy_app_render_mode(LegacyAppRenderMode mode) {
   uint8_t mode_value = (uint8_t)mode;
   prv_pref_set(PREF_KEY_LEGACY_APP_RENDER_MODE, &mode_value, sizeof(mode_value));
+}
+#endif
+
+#ifdef CONFIG_CLASSIC_UI
+bool shell_prefs_get_classic_ui_enabled(void) {
+  return s_classic_ui_enabled;
+}
+
+void shell_prefs_set_classic_ui_enabled(bool enabled) {
+  prv_pref_set(PREF_KEY_CLASSIC_UI, &enabled, sizeof(enabled));
 }
 #endif
 

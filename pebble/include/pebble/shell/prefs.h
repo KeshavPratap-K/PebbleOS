@@ -295,6 +295,12 @@ LegacyAppRenderMode shell_prefs_get_legacy_app_render_mode(void);
 void shell_prefs_set_legacy_app_render_mode(LegacyAppRenderMode mode);
 #endif
 
+#ifdef CONFIG_CLASSIC_UI
+// Whether the app menu, its transitions and the timeline look like those of firmware 3.x
+bool shell_prefs_get_classic_ui_enabled(void);
+void shell_prefs_set_classic_ui_enabled(bool enabled);
+#endif
+
 #ifdef CONFIG_ORIENTATION_MANAGER
 bool display_orientation_is_left(void);
 void display_orientation_set_left(bool left);

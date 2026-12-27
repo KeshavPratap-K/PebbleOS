@@ -76,6 +76,9 @@
 #ifdef CONFIG_APP_SCALING
   PREFS_MACRO(PREF_KEY_LEGACY_APP_RENDER_MODE, s_legacy_app_render_mode)
 #endif
+#ifdef CONFIG_CLASSIC_UI
+  PREFS_MACRO(PREF_KEY_CLASSIC_UI, s_classic_ui_enabled)
+#endif
 
   PREFS_MACRO(PREF_KEY_THEME_HIGHLIGHT_COLOR, s_theme_highlight_color)
   PREFS_MACRO(PREF_KEY_DARK_MODE, s_dark_mode)

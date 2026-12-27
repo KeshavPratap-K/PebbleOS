@@ -375,6 +375,15 @@ config APP_SCALING
       Scale legacy lower-resolution apps to the current display via
       the compositor.
 
+config CLASSIC_UI
+    bool "Classic interface"
+    default y if PLATFORM_EMERY && !RECOVERY_FW
+    depends on PLATFORM_EMERY
+    help
+      Offer the interface of firmware 3.x in Settings, Display: the app
+      menu made of cards, its folding transitions to and from apps, and
+      the timeline that unfolds from a dot. Lists look the same in both.
+
 config ORIENTATION_MANAGER
     bool "Orientation manager UI"
     help
